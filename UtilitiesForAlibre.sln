@@ -1,0 +1,37 @@
+
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "UtilitiesForAlibre", "addon\UtilitiesForAlibre.vcxproj", "{BB03FA97-0B2B-4CC4-813C-40CCEBCCF887}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SketchCore", "core\SketchCore.vcxproj", "{13B0BE79-DE8B-47D1-BE35-4DB219FAEEC7}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SketchCoreTests", "tests\SketchCoreTests.vcxproj", "{EF05EB3F-7AD9-495E-AB34-4AFB12DAD4FB}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{BB03FA97-0B2B-4CC4-813C-40CCEBCCF887}.Debug|x64.ActiveCfg = Debug|x64
+		{BB03FA97-0B2B-4CC4-813C-40CCEBCCF887}.Debug|x64.Build.0 = Debug|x64
+		{BB03FA97-0B2B-4CC4-813C-40CCEBCCF887}.Release|x64.ActiveCfg = Release|x64
+		{BB03FA97-0B2B-4CC4-813C-40CCEBCCF887}.Release|x64.Build.0 = Release|x64
+		{13B0BE79-DE8B-47D1-BE35-4DB219FAEEC7}.Debug|x64.ActiveCfg = Debug|x64
+		{13B0BE79-DE8B-47D1-BE35-4DB219FAEEC7}.Debug|x64.Build.0 = Debug|x64
+		{13B0BE79-DE8B-47D1-BE35-4DB219FAEEC7}.Release|x64.ActiveCfg = Release|x64
+		{13B0BE79-DE8B-47D1-BE35-4DB219FAEEC7}.Release|x64.Build.0 = Release|x64
+		{EF05EB3F-7AD9-495E-AB34-4AFB12DAD4FB}.Debug|x64.ActiveCfg = Debug|x64
+		{EF05EB3F-7AD9-495E-AB34-4AFB12DAD4FB}.Debug|x64.Build.0 = Debug|x64
+		{EF05EB3F-7AD9-495E-AB34-4AFB12DAD4FB}.Release|x64.ActiveCfg = Release|x64
+		{EF05EB3F-7AD9-495E-AB34-4AFB12DAD4FB}.Release|x64.Build.0 = Release|x64
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {50C39C57-9CE2-4707-8C6F-279F71BE821A}
+	EndGlobalSection
+EndGlobal

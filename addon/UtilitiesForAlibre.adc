@@ -1,0 +1,11 @@
+<AlibreDesignAddOn specificationVersion="2" friendlyName="UtilitiesForAlibre">
+   <Author name="Frank's Workshop" link="http://www.franksworkshop.com.au"/>
+   <DLL loadedWhen="Startup" location="UtilitiesForAlibre.dll"/>
+   <Copyright>Copyright (C) 2026 Frank's Workshop</Copyright>
+   <Icon location="UtilitiesForAlibre.ico"/>
+   <Menu text="Utilities"/>
+   <Description>Helpful utilities for Alibre Design, starting with Copy Sketch.</Description>
+   <Workspace type="Always"/>
+   <Property name="Identifier" value="{D2244C35-F038-4490-917F-FE04D5AFF202}"/>
+   <MenuFile loadedWhen="Startup"/>
+</AlibreDesignAddOn>

@@ -1,0 +1,10 @@
+; UtilitiesForAlibre.def : exports Alibre Design looks up by name.
+; Names must stay undecorated - check with: dumpbin /exports UtilitiesForAlibre.dll
+
+LIBRARY "UtilitiesForAlibre"
+
+EXPORTS
+    AddOnLoad
+    AddOnInvoke
+    AddOnUnload
+    GetAddOnInterface
