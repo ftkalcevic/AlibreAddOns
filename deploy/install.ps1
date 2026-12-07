@@ -40,7 +40,7 @@ try {
     # --- Locate build output --------------------------------------------------
     $projectDir = Split-Path -Parent $PSScriptRoot
     $buildDir   = Join-Path $projectDir "bin\x64\$Configuration"
-    $files      = @("$AddOnName.dll", "$AddOnName.adc", "$AddOnName.ico", "CopySketch.ico", "Help.ico")
+    $files      = @("$AddOnName.dll", "$AddOnName.adc", "$AddOnName.ico", "CopySketch.ico", "Help.ico", "Colours.ico")
 
     foreach ($f in $files) {
         if (-not (Test-Path (Join-Path $buildDir $f))) {

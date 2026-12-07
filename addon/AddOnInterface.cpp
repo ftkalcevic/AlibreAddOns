@@ -4,6 +4,7 @@
 #include "UtilitiesForAlibre.h"
 #include "AddOnInterface.h"
 #include "AboutDlg.h"
+#include "ColourCommand.h"
 #include "CopySketchCommand.h"
 #include "Help.h"
 #include "Log.h"
@@ -117,7 +118,7 @@ STDMETHODIMP CAddOnInterface::SubMenuItems(long menuID, SAFEARRAY** pSubMenuIDs)
     if (menuID != MENU_ID_ROOT)
         return S_OK;
 
-    const long children[] = { MENU_ID_COPY_SKETCH, MENU_ID_SKETCH_PROBE, MENU_ID_HELP, MENU_ID_ABOUT };
+    const long children[] = { MENU_ID_COPY_SKETCH, MENU_ID_COLOURS, MENU_ID_SKETCH_PROBE, MENU_ID_HELP, MENU_ID_ABOUT };
     const ULONG count = static_cast<ULONG>(sizeof(children) / sizeof(children[0]));
 
     // The caller takes ownership of the array.
@@ -150,6 +151,7 @@ STDMETHODIMP CAddOnInterface::MenuItemText(long menuID, BSTR* pMenuDisplayText)
     {
     case MENU_ID_ROOT:        *pMenuDisplayText = _bstr_t(L"Utilities").Detach();   break;
     case MENU_ID_COPY_SKETCH: *pMenuDisplayText = _bstr_t(L"Copy Sketch").Detach(); break;
+    case MENU_ID_COLOURS:     *pMenuDisplayText = _bstr_t(L"Colours").Detach();     break;
     case MENU_ID_SKETCH_PROBE: *pMenuDisplayText = _bstr_t(L"Sketch Probe").Detach(); break;
     case MENU_ID_HELP:        *pMenuDisplayText = _bstr_t(L"Help").Detach();        break;
     case MENU_ID_ABOUT:       *pMenuDisplayText = _bstr_t(L"About").Detach();       break;
@@ -168,10 +170,10 @@ STDMETHODIMP CAddOnInterface::MenuItemState(long menuID, BSTR sessionIdentifier,
 
     // The root must be enabled too, or the whole drop-down/tab greys out.
     // Help and the About box work in every workspace (including Home, which passes an
-    // empty session id). Copy Sketch works in parts, sheet metal parts and assemblies.
+    // empty session id). Copy Sketch and Colours work in parts, sheet metal parts and assemblies.
     if (menuID == MENU_ID_ROOT || menuID == MENU_ID_HELP || menuID == MENU_ID_ABOUT)
         *pType = ADDONMenuStates_ADDON_MENU_ENABLED;
-    else if ((menuID == MENU_ID_COPY_SKETCH || menuID == MENU_ID_SKETCH_PROBE) && IsAlibreVersionSupported() &&
+    else if ((menuID == MENU_ID_COPY_SKETCH || menuID == MENU_ID_COLOURS || menuID == MENU_ID_SKETCH_PROBE) && IsAlibreVersionSupported() &&
              IsSketchSession(sessionIdentifier))
         *pType = ADDONMenuStates_ADDON_MENU_ENABLED;
     else
@@ -195,6 +197,12 @@ STDMETHODIMP CAddOnInterface::MenuItemToolTip(long menuID, BSTR* pToolTip)
         *pToolTip = IsAlibreVersionSupported()
                         ? _bstr_t(L"Copy a sketch into another sketch, with its constraints and dimensions, "
                                   L"scaled, moved and rotated. Parts and assemblies.").Detach()
+                        : _bstr_t(L"UtilitiesForAlibre needs Alibre Design 27.0.1.27039 or later.").Detach();
+        break;
+    case MENU_ID_COLOURS:
+        *pToolTip = IsAlibreVersionSupported()
+                        ? _bstr_t(L"See and set the colours of parts and features: drag colours onto the model. "
+                                  L"Parts and assemblies.").Detach()
                         : _bstr_t(L"UtilitiesForAlibre needs Alibre Design 27.0.1.27039 or later.").Detach();
         break;
     case MENU_ID_SKETCH_PROBE:
@@ -254,6 +262,15 @@ STDMETHODIMP CAddOnInterface::InvokeCommand(long menuID, BSTR sessionIdentifier,
         return S_OK;
     }
 
+    if (menuID == MENU_ID_COLOURS)
+    {
+        // A command Alibre runs, so selection changes reach the dialog.
+        if (!IsAlibreVersionSupported() || !IsSketchSession(sessionIdentifier))
+            return S_OK;
+        Log(L"[colours] invoked for session '%s'", sessionIdentifier);
+        CColourCommand* pColours = new CColourCommand(sessionIdentifier);
+        return pColours->QueryInterface(__uuidof(IAlibreAddOnCommand), reinterpret_cast<void**>(pCommand));
+    }
     if (menuID == MENU_ID_COPY_SKETCH)
     {
         // A command Alibre runs, so the dialog's preview can be drawn on the model.
@@ -371,6 +388,7 @@ STDMETHODIMP CAddOnInterface::MenuIcon(long menuID, BSTR* pMenuIconPath)
     case MENU_ID_ABOUT:
     case MENU_ID_SKETCH_PROBE: iconName = L"UtilitiesForAlibre.ico"; break;
     case MENU_ID_COPY_SKETCH: iconName = L"CopySketch.ico";         break;
+    case MENU_ID_COLOURS:     iconName = L"Colours.ico";            break;
     case MENU_ID_HELP:        iconName = L"Help.ico";               break;
     default:                  return S_OK;
     }

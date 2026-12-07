@@ -26,14 +26,29 @@
 #define IDC_CS_MOVE_X_SPIN              13026
 #define IDC_CS_MOVE_Y_SPIN              13027
 #define IDC_HELP_BUTTON                 13028
+#define IDD_COLOURS                     13030
+#define IDC_COL_PALETTE                 13031
+#define IDC_COL_CURRENT                 13032
+#define IDC_COL_HEX                     13033
+#define IDC_COL_MORE                    13034
+#define IDC_COL_DROP_FEATURE            13035
+#define IDC_COL_DROP_PART               13036
+#define IDC_COL_LIST                    13037
+#define IDC_COL_APPLY                   13038
+#define IDC_COL_USE_PART                13039
+#define IDC_COL_TAKE                    13040
+#define IDC_COL_REFRESH                 13041
+#define IDC_COL_INFO                    13042
+#define IDC_COL_FACE_SWATCH             13043
+#define IDC_COL_RESET                   13044
 
 // Next default values for new objects
 //
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
-#define _APS_NEXT_RESOURCE_VALUE        13030
+#define _APS_NEXT_RESOURCE_VALUE        13045
 #define _APS_NEXT_COMMAND_VALUE         32771
 #define _APS_NEXT_CONTROL_VALUE         13100
-#define _APS_NEXT_SYMED_VALUE           13030
+#define _APS_NEXT_SYMED_VALUE           13045
 #endif
 #endif

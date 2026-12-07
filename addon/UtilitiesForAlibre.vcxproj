@@ -107,6 +107,9 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="AboutDlg.cpp" />
+    <ClCompile Include="ColourAccess.cpp" />
+    <ClCompile Include="ColourCommand.cpp" />
+    <ClCompile Include="ColoursDialog.cpp" />
     <ClCompile Include="AddOnInterface.cpp" />
     <ClCompile Include="CommandBase.cpp" />
     <ClCompile Include="CopySketchCommand.cpp" />
@@ -116,6 +119,7 @@
     <ClCompile Include="Log.cpp" />
     <ClCompile Include="SketchAccess.cpp" />
     <ClCompile Include="SketchProbe.cpp" />
+    <ClCompile Include="SwatchCtrl.cpp" />
     <ClCompile Include="UtilitiesForAlibre.cpp" />
     <ClCompile Include="stdafx.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>
@@ -123,6 +127,9 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AboutDlg.h" />
+    <ClInclude Include="ColourAccess.h" />
+    <ClInclude Include="ColourCommand.h" />
+    <ClInclude Include="ColoursDialog.h" />
     <ClInclude Include="AddOnInterface.h" />
     <ClInclude Include="CommandBase.h" />
     <ClInclude Include="CopySketchCommand.h" />
@@ -132,6 +139,7 @@
     <ClInclude Include="Log.h" />
     <ClInclude Include="SketchAccess.h" />
     <ClInclude Include="SketchProbe.h" />
+    <ClInclude Include="SwatchCtrl.h" />
     <ClInclude Include="UtilitiesForAlibre.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="stdafx.h" />
@@ -143,6 +151,7 @@
     <Image Include="res\UtilitiesForAlibre.ico" />
     <Image Include="res\CopySketch.ico" />
     <Image Include="res\Help.ico" />
+    <Image Include="res\Colours.ico" />
   </ItemGroup>
   <ItemGroup>
     <None Include="UtilitiesForAlibre.def" />
@@ -163,7 +172,7 @@
 
   <!-- Put the .adc and icons beside the DLL so the output folder is a complete add-on. -->
   <Target Name="CopyAddOnFiles" AfterTargets="Build">
-    <Copy SourceFiles="$(ProjectDir)UtilitiesForAlibre.adc;$(ProjectDir)res\UtilitiesForAlibre.ico;$(ProjectDir)res\CopySketch.ico;$(ProjectDir)res\Help.ico"
+    <Copy SourceFiles="$(ProjectDir)UtilitiesForAlibre.adc;$(ProjectDir)res\UtilitiesForAlibre.ico;$(ProjectDir)res\CopySketch.ico;$(ProjectDir)res\Help.ico;$(ProjectDir)res\Colours.ico"
           DestinationFolder="$(OutDir)"
           SkipUnchangedFiles="true" />
   </Target>

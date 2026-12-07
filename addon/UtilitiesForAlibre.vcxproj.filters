@@ -19,6 +19,10 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="AboutDlg.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="ColourAccess.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="ColourCommand.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="ColoursDialog.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="SwatchCtrl.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="Help.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="AddOnInterface.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="CommandBase.cpp"><Filter>Source Files</Filter></ClCompile>
@@ -33,6 +37,10 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AboutDlg.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="ColourAccess.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="ColourCommand.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="ColoursDialog.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="SwatchCtrl.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="Help.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="AddOnInterface.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="CommandBase.h"><Filter>Header Files</Filter></ClInclude>
@@ -53,6 +61,7 @@
     <Image Include="res\UtilitiesForAlibre.ico"><Filter>Resource Files</Filter></Image>
     <Image Include="res\CopySketch.ico"><Filter>Resource Files</Filter></Image>
     <Image Include="res\Help.ico"><Filter>Resource Files</Filter></Image>
+    <Image Include="res\Colours.ico"><Filter>Resource Files</Filter></Image>
   </ItemGroup>
   <ItemGroup>
     <None Include="UtilitiesForAlibre.def"><Filter>Add-On Files</Filter></None>

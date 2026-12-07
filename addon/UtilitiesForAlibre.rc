@@ -91,6 +91,33 @@ BEGIN
     PUSHBUTTON      "Cancel",IDCANCEL,243,257,50,14
 END
 
+IDD_COLOURS DIALOGEX 0, 0, 260, 352
+STYLE DS_SETFONT | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME | WS_MAXIMIZEBOX
+CAPTION "Colours"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    LTEXT           "Click a colour to choose it, drag it onto the model or the list to use it, double-click it to change it.",IDC_STATIC,7,7,246,16
+    CONTROL         "",IDC_COL_PALETTE,"Static",SS_NOTIFY,7,26,246,64
+    LTEXT           "Colour:",IDC_STATIC,7,100,30,8
+    CONTROL         "",IDC_COL_CURRENT,"Static",SS_NOTIFY,40,96,30,16
+    EDITTEXT        IDC_COL_HEX,76,97,50,14,ES_AUTOHSCROLL
+    PUSHBUTTON      "&More...",IDC_COL_MORE,130,97,50,14
+    LTEXT           "A colour dropped on a face colours:",IDC_STATIC,7,119,128,8
+    CONTROL         "the &feature that made the face",IDC_COL_DROP_FEATURE,"Button",BS_AUTORADIOBUTTON | WS_GROUP | WS_TABSTOP,138,118,115,10
+    CONTROL         "the &whole part",IDC_COL_DROP_PART,"Button",BS_AUTORADIOBUTTON,138,130,115,10
+    LTEXT           "Colours in this design:",IDC_STATIC,7,146,150,8
+    CONTROL         "",IDC_COL_LIST,"SysListView32",LVS_REPORT | LVS_SHOWSELALWAYS | LVS_NOSORTHEADER | LVS_NOCOLUMNHEADER | WS_BORDER | WS_TABSTOP | WS_GROUP,7,157,246,118
+    PUSHBUTTON      "&Set Colour",IDC_COL_APPLY,7,280,46,14
+    PUSHBUTTON      "Use &Part Colour",IDC_COL_USE_PART,56,280,62,14
+    PUSHBUTTON      "Use &This Colour",IDC_COL_TAKE,121,280,62,14
+    PUSHBUTTON      "R&eset...",IDC_COL_RESET,186,280,32,14
+    PUSHBUTTON      "&Refresh",IDC_COL_REFRESH,221,280,32,14
+    CONTROL         "",IDC_COL_FACE_SWATCH,"Static",SS_NOTIFY,7,302,16,12
+    LTEXT           "",IDC_COL_INFO,27,300,226,26
+    PUSHBUTTON      "?",IDC_HELP_BUTTON,7,331,14,14
+    PUSHBUTTON      "Close",IDCANCEL,203,331,50,14
+END
+
 /////////////////////////////////////////////////////////////////////////////
 // Version
 

@@ -62,12 +62,14 @@
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Colours.cpp" />
     <ClCompile Include="SketchConstraints.cpp" />
     <ClCompile Include="SketchCopy.cpp" />
     <ClCompile Include="SketchDimensions.cpp" />
     <ClCompile Include="SketchGeometry.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Colours.h" />
     <ClInclude Include="SketchConstraints.h" />
     <ClInclude Include="SketchCopy.h" />
     <ClInclude Include="SketchDimensions.h" />

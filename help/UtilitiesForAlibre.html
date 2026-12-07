@@ -71,6 +71,12 @@
   <a class="sub" href="#copy-sketch-dimensions">Dimensions</a>
   <a class="sub" href="#copy-sketch-units">Units</a>
   <a class="sub" href="#copy-sketch-limits">What isn't copied</a>
+  <a href="#colours">Colours</a>
+  <a class="sub" href="#colours-palette">Palette and colour</a>
+  <a class="sub" href="#colours-drop">Dragging colours</a>
+  <a class="sub" href="#colours-list">Colours in this design</a>
+  <a class="sub" href="#colours-picking">Seeing a face's colour</a>
+  <a class="sub" href="#colours-limits">What can't be coloured</a>
   <a href="#sketch-probe">Sketch Probe</a>
   <a href="#about">About</a>
   <h2>Problems</h2>
@@ -80,7 +86,7 @@
 
 <h1 id="top">UtilitiesForAlibre Help</h1>
 <p class="muted">Helpful utilities for Alibre Design 27.0.1.</p>
-<p>UtilitiesForAlibre adds a <strong>Utilities</strong> tab to Alibre Design's ribbon, with commands that save work in parts, sheet metal parts and assemblies. The first is Copy Sketch.</p>
+<p>UtilitiesForAlibre adds a <strong>Utilities</strong> tab to Alibre Design's ribbon, with commands that save work in parts, sheet metal parts and assemblies. They are Copy Sketch and Colours.</p>
 <p>Press <strong>Help</strong> on the Utilities tab to open this page, or <strong>?</strong> at the bottom left of a dialog to open it at the section for that dialog.</p>
 
 <section id="utilities-tab">
@@ -89,6 +95,8 @@
 <dl>
   <dt>Copy Sketch</dt>
   <dd>Copies a sketch into another sketch, with its constraints and dimensions, scaled, moved and rotated. Enabled in parts, sheet metal parts and assemblies. See <a href="#copy-sketch">Copy Sketch</a>.</dd>
+  <dt>Colours</dt>
+  <dd>Shows the colours of parts and features, and sets them by dragging a colour onto the model. Enabled in parts, sheet metal parts and assemblies. See <a href="#colours">Colours</a>.</dd>
   <dt>Sketch Probe</dt>
   <dd>Temporary, for building the add-on. See <a href="#sketch-probe">Sketch Probe</a>.</dd>
   <dt>Help</dt>
@@ -215,6 +223,67 @@
 </ul>
 </section>
 
+<section id="colours">
+<h2>Colours</h2>
+<p>Colours shows the colour of the part and of each of its features, and sets colours by dragging them from a palette onto the model, or onto the list in the dialog. The dialog stays open while you work in Alibre, so you can turn and zoom the model between drops. Drag its edges to make it bigger: the list grows with it. It opens where it was last, until Alibre is closed.</p>
+<p>A colour can go on a whole part, or on a feature (an extrusion, a cut, a fillet and so on), which colours the faces that feature made. In an assembly, a part can also be given a colour of its own in that assembly, which leaves the part file as it is.</p>
+
+<h3 id="colours-palette">Palette and colour</h3>
+<dl>
+  <dt>Palette</dt>
+  <dd>Twenty-four colours. Click one to make it the current colour. Double-click one to change it. Drag one onto the model, or onto a row of the list, to use it. Drag the current colour onto a palette swatch to keep it there. The palette is saved in <code>%LOCALAPPDATA%\UtilitiesForAlibre\palette.txt</code>, so it's the same next time.</dd>
+  <dt>Colour</dt>
+  <dd>The current colour, as a swatch and as a hex code (<code>#RRGGBB</code>). Type a hex code to set it. The swatch can be dragged like the palette's. Double-click it to change it.</dd>
+  <dt>More...</dt>
+  <dd>Opens Windows' colour chooser to pick any colour.</dd>
+</dl>
+
+<h3 id="colours-drop">Dragging colours</h3>
+<p>Drag a swatch and let go over the model. The add-on clicks that point for you, so Alibre picks what's under it, and then colours it. If there's nothing there, the line at the bottom says so.</p>
+<dl>
+  <dt>A colour dropped on a face colours: the feature that made the face</dt>
+  <dd>The feature that made the face is coloured, so every face of that feature changes. Alibre doesn't let add-ons colour a single face. A face that no feature made (of an imported body, say) colours the part instead.</dd>
+  <dt>A colour dropped on a face colours: the whole part</dt>
+  <dd>The part is coloured. In an assembly, it's that part's colour in this assembly.</dd>
+</dl>
+<p>A colour can also be dropped on a feature in Alibre's Design Explorer, which colours that feature. Don't drop on the ribbon: the add-on's click would press whatever button is there. Dropping on empty background does nothing.</p>
+<p>While a drop is picked, Alibre's selection filter is set to faces, and put back afterwards. The selection is cleared after a drop, so the new colour isn't hidden under the highlight.</p>
+
+<h3 id="colours-list">Colours in this design</h3>
+<p>Every part and feature, with its colour as a swatch and a hex code. In an assembly, each part as it's used in the assembly, with its features under it. A feature drawn in its part's colour shows the part's colour with a hollow middle, and reads "part colour".</p>
+<p>Several rows can be selected at once: Ctrl-click adds or removes a row, Shift-click selects every row from the last one clicked, and Ctrl+A selects them all. Picking something in Alibre selects just its row.</p>
+<dl>
+  <dt>Dragging onto a row</dt>
+  <dd>Sets that part's or feature's colour. Dropped on one of the selected rows, it sets all the selected rows; dropped on any other row, it sets just that row and selects it.</dd>
+  <dt>Set Colour</dt>
+  <dd>Sets every selected row to the current colour.</dd>
+  <dt>Use Part Colour</dt>
+  <dd>Puts every selected feature back to its part's colour. In an assembly, a selected part goes back to the colour of its part file, losing the colour it was given in this assembly.</dd>
+  <dt>Use This Colour</dt>
+  <dd>Makes the colour of the row last clicked the current colour. Double-clicking a row does the same.</dd>
+  <dt>Reset...</dt>
+  <dd>Does what Use Part Colour does, to every row: every feature goes back to its part's colour, and in an assembly every part goes back to its part file's colour. It asks first. The line at the bottom says how many were put back.</dd>
+  <dt>Refresh</dt>
+  <dd>Reads the list again, after features have been added or deleted.</dd>
+</dl>
+<p>If a part is set not to show feature colours, its row says "feature colours not shown", and its features' colours won't show until that's turned on in Alibre.</p>
+
+<h3 id="colours-picking">Seeing a face's colour</h3>
+<p>Click a face in the model while the dialog is open. The line at the bottom gives its colour, the feature that made it and its part, with a swatch beside it, and the list selects that feature. Click the swatch to make the face's colour the current colour, or drag it like any other.</p>
+
+<h3 id="colours-limits">What can't be coloured</h3>
+<ul>
+  <li>Single faces: Alibre 27 lets add-ons read a face's colour but not set it. A colour dropped on a face goes on its feature, or its part.</li>
+  <li>Transparency and edge colours aren't set by this dialog yet.</li>
+</ul>
+<dl>
+  <dt>?</dt>
+  <dd>Opens this section.</dd>
+  <dt>Close</dt>
+  <dd>Closes the dialog. Escape and the close box do the same. Colours already set stay set.</dd>
+</dl>
+</section>
+
 <section id="sketch-probe">
 <h2>Sketch Probe</h2>
 <p>A temporary command used to find out what Alibre lets an add-on read and write in a sketch. It logs every sketch in the session, then writes test figures, constraints and dimensions into a sketch named <code>ProbeTarget</code>, if there is one. It will be removed once Copy Sketch is proven.</p>
@@ -227,7 +296,7 @@
 
 <section id="log">
 <h2>The log</h2>
-<p>The add-on writes what it does to <code>%LOCALAPPDATA%\UtilitiesForAlibre\UtilitiesForAlibre.log</code>, including every pick, and everything Alibre refused while copying. Send it with a description of what you did when something goes wrong.</p>
+<p>The add-on writes what it does to <code>%LOCALAPPDATA%\UtilitiesForAlibre\UtilitiesForAlibre.log</code>, including every pick, everything Alibre refused while copying, and every colour read and set. Send it with a description of what you did when something goes wrong.</p>
 </section>
 
 </main>

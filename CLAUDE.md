@@ -1,6 +1,6 @@
 # UtilitiesForAlibre
 
-UtilitiesForAlibre is an add-on of helpful utilities for Alibre Design, written in C++/MFC for x64, with its own **Utilities** ribbon tab. It is named like CAMForAlibre so it doesn't sound like an Alibre product. The first command is Copy Sketch.
+UtilitiesForAlibre is an add-on of helpful utilities for Alibre Design, written in C++/MFC for x64, with its own **Utilities** ribbon tab. It is named like CAMForAlibre so it doesn't sound like an Alibre product. The commands are Copy Sketch and Colours.
 
 `README.md` covers building, installing and what each file does.
 
@@ -57,6 +57,7 @@ The same as CAMForAlibre:
 2. Sketch probe (`addon\SketchProbe.*`, the temporary Sketch Probe button): logs every sketch in the session (figures with IDs, constraints with their raw type numbers, dimensions with their parameters, and what the constraint and dimension objects offer), then writes test figures, constraints and dimensions into a sketch named `ProbeTarget`. Run by Frank on 2026-12-07; findings below. Remove it once Copy Sketch is proven.
 3. Copy Sketch. First (modal) version tested by Frank 2026-12-07: copies wrote with nothing refused. Now modeless with picking (below), built and installed, untested.
 4. Help page: `help\UtilitiesForAlibre.html`, in CAMForAlibre's style, opened by `ShowHelp` (`addon\Help`, copied from CAMForAlibre) in the default browser at an anchor. `deploy\install.ps1` copies `help\` to the add-on's `help\` folder. ? buttons on the Copy Sketch dialog (`#copy-sketch`) and the About box (`#top`), and a Help button on the ribbon (`MENU_ID_HELP` 102, `res\Help.ico`, enabled everywhere like About, opens `#top`). Built and installed, untested.
+5. Colours (Frank's request, 2026-12-07): working in a part (Frank, 2026-12-07). The multi-select list, part colours as COLORREF, the resizable dialog and Reset are built, untested; assemblies untested. See below.
 
 ## Copy Sketch: Frank's decisions
 
@@ -93,3 +94,25 @@ The same as CAMForAlibre:
 - Proven 2026-12-07: a command returned by `InvokeCommand` gets `On3DRender` calls while a modal dialog it opened (from a zero-delay thread timer after `putref_CommandSite`) is up, and writing the copy after `Terminate` works.
 - The dialog is now modeless, owned by the command; a `WH_GETMESSAGE` hook gives it Tab, Enter and Escape. Picking relies on `EnableSketchFigureSelection`, the selection filter's `PutSketches2D` (and `PutSolid` faces for the target), and `OnSelectionChange` with `SelectedObjectsEx`; every pick is logged as `[copy sketch] pick: ...` with what came back. CAMForAlibre found sketch figures couldn't be picked in an assembly with Select Features.
 - `IADSketches::AddSketch(nullptr, face, name)` on the face's part session, wrapped in the site's `StartChangingModel`/`StopChangingModel`, and `IADSketch::Delete`/`PutName`.
+
+## Colours: Frank's decisions
+
+- A modeless dialog (`addon\ColoursDialog`, `IDD_COLOURS` 13030, IDs 13031-13043) from the Colours ribbon button (`MENU_ID_COLOURS` 111, `res\Colours.ico`), in part, sheet metal and assembly sessions. It shows the colours of the part (or each occurrence in an assembly) and its features in a list (indented like the Design Explorer), and the colour of a picked face; colours are set by dragging swatches onto the model or the list, or Set Colour on the selected rows.
+- The list allows several rows to be selected (Frank, 2026-12-07): Ctrl-click, Shift-click, Ctrl+A. Set Colour and Use Part Colour act on every selected row; a swatch dropped on a selected row colours all the selected rows, and dropped on another row colours just that row and selects it. A pick in Alibre selects only its row. It's a report-view list (`SysListView32`, `CListCtrl`), since the tree view can't multi-select.
+- The dialog is resizable (Frank, 2026-12-07): the list grows; the controls above it stay put; the buttons, face swatch, info line, ? and Close move with the bottom edge (Reset, Refresh and Close stay at the right). The designed size is the smallest. Its size and place are kept while Alibre runs.
+- Reset... (`IDC_COL_RESET` 13044, Frank 2026-12-07) asks first, then puts every feature back to its part colour and, in an assembly, every occurrence back to its part file's colour. Use Part Colour does the same to the selected rows, assembly parts included. No call clears an occurrence's own colour, so it's set to its part session's `Color` (logged before and after).
+- Alibre 27.0.1 can't set a face's colour, so a colour dropped on a face colours the feature that made it (Frank's choice, 2026-12-07), or the whole part when the dialog's radio says so (in an assembly, the occurrence's colour). A face no feature made colours the part.
+- The palette (24 colours, `core\Colours`) is kept in `%LOCALAPPDATA%\UtilitiesForAlibre\palette.txt`.
+
+## Proven colour API (27.0.1 headers, 2026-12-07)
+
+- Read and set: `IADPartSession` `Color`, `Transparency`, `Reflectivity`, `EdgeColor`, read-only `ShowFeatureColor`; `IADOccurrence` `Color`, `Transparency`, `Reflectivity`, read-only `ShowFeatureColor`; `IADPartFeature` `FaceColor`, `EdgeColor`, `Opacity`, `Reflectivity`, `UsePartColor`.
+- Read only: `IADFace` `Color`, `GetColorForConfiguration`, `AppearanceID`. No setter anywhere.
+- Proven 2026-12-07 (Frank): `IADPartSession::put_Color` takes effect and redraws. Colour numbers come in two layouts (Frank, 2026-12-07, both seen wrong and then right): a feature's `FaceColor` is ARGB 0xAARRGGBB with 0xFF alpha (`sketchcore::FromArgb`/`ToArgb`); a part's `Color` is a COLORREF 0x00BBGGRR (`FromColorRef`/`ToColorRef`). Treating parts as 0x00RRGGBB, inferred because a feature using its part's colour reads the part's number with 0xFF on top (part 0x00C080FF, feature 0xFFC080FF), was wrong: that feature number is the part's COLORREF, not ARGB, so a feature using its part's colour is decoded as COLORREF. A face's `Color` is its feature's number, so it's ARGB when the feature has a colour of its own and COLORREF otherwise. An occurrence's `Color` is taken to be COLORREF like a part's (unproven). A feature's `put_UsePartColor` and `put_FaceColor` return S_OK and persist, but the view doesn't show them until a Regenerate All. `IADPartSession::RegenerateAll` inside `StartChangingModel`, and `RegenerateDesign(VARIANT_TRUE)` plus the site's `InvalidateCanvas`/`UpdateCanvas` after `StopChangingModel` from the dialog's call, all returned S_OK and didn't redraw. What works (proven, Frank 2026-12-07): feature changes aren't wrapped in `StartChangingModel`, and `RegenerateAll` on the part runs from a zero-delay thread timer (one per batch, each part once), then `InvalidateCanvas`/`UpdateCanvas`; logged as `[colours] RegenerateAll on '...' hr=..., N ms`. Part changes are wrapped in `StartChangingModel`/`StopChangingModel` and redraw.
+- `GetViewportHwnd` returns S_OK with -1 for this command (no viewport), and `theApp.m_hAlibreWnd` was null. Over the model view the window under the cursor is a WinForms child (`WindowsForms10.Window.28...` under several `.8...`). So a drop counts when the window under it is this process's and not the Colours dialog (and in Alibre's top-level window when that handle is known); every drop logs the chain of windows up to the root.
+- No pick-at-a-point call. A drop on the model sets the selection filter to faces, clears the selection (`IADSession::Select` with an empty collector, proven), clicks the drop point with `SendInput`, and colours what `OnSelectionChange` brings (1.5 s timeout). Proven by Frank 2026-12-07: a drop on a face picks the face (and its feature is coloured), a drop on a feature in the Design Explorer picks the feature, and a drop on empty background picks nothing. A drop on the ribbon would click it.
+
+**Unproven, used by Colours** (check the log's `[colours]` lines)
+- Occurrence colours in an assembly (COLORREF assumed), drops in an assembly, and putting an occurrence back by setting its `Color` to its part session's.
+- Finding a face's feature by comparing `IADFace::GetKey` with each feature's `GetFaces` (the last feature wins).
+- The first face dropped on logs `[colours] face probe:` lines: what the face's IDispatch offers, looking for a hidden colour setter. Nothing is called.
