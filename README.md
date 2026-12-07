@@ -1,6 +1,9 @@
+![Made by AI / LLM, human reviewed](docs/made-by-ai.png)
+
 # UtilitiesForAlibre
 
-Helpful utilities for Alibre Design 27.0.1, as a C++/MFC x64 add-on with its own **Utilities** ribbon tab.
+Helpful utilities for Alibre Design 27.0.1, as a C++/MFC x64 add-on with its own **Utilities** ribbon tab.  It was
+**ALL** generated using Claude Code, with requirements and testing provided by humans.
 
 | Command | What it does |
 |---|---|
