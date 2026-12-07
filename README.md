@@ -9,7 +9,6 @@ Helpful utilities for Alibre Design 27.0.1, as a C++/MFC x64 add-on with its own
 |---|---|
 | Copy Sketch | Copies a sketch into another sketch, with its constraints and dimensions, scaled, moved and rotated, with a preview on the model. Sketches can be picked in the model or the Design Explorer, and a flat face picked for the target gets a new sketch. Constraints are worked out from the geometry, and dimensions matched to it by value (Alibre doesn't say what either is attached to); the dialog lists any dimension it can't place. |
 | Colours | Shows the colours of parts, assembly occurrences and features, and sets them by dragging swatches from a palette onto the model or the dialog's list. A colour dropped on a face goes on the feature that made it, or on the whole part (Alibre doesn't let add-ons colour a single face). Picking a face shows its colour. |
-| Sketch Probe | Temporary. Logs what the sketch API allows, for building Copy Sketch. |
 | Help | Opens the help page in the default browser. |
 | About | Shows the add-on and Alibre versions. |
 
@@ -48,7 +47,6 @@ Helpful utilities for Alibre Design 27.0.1, as a C++/MFC x64 add-on with its own
 | `addon\ColourAccess.*` | Reads and sets part, occurrence and feature colours, and works out what a pick or drop landed on |
 | `addon\SwatchCtrl.*` | Colour swatches that can be clicked and dragged |
 | `addon\SketchAccess.*` | Lists, reads and writes Alibre sketches in SketchCore's terms |
-| `addon\SketchProbe.*` | The temporary Sketch Probe command |
 | `addon\AboutDlg.*` | The About box |
 | `addon\Help.*` | Opens the help page in the default browser at a section |
 | `help\UtilitiesForAlibre.html` | The help page |

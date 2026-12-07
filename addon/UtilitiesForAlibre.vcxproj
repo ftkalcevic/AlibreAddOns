@@ -118,7 +118,6 @@
     <ClCompile Include="Help.cpp" />
     <ClCompile Include="Log.cpp" />
     <ClCompile Include="SketchAccess.cpp" />
-    <ClCompile Include="SketchProbe.cpp" />
     <ClCompile Include="SwatchCtrl.cpp" />
     <ClCompile Include="UtilitiesForAlibre.cpp" />
     <ClCompile Include="stdafx.cpp">
@@ -138,7 +137,6 @@
     <ClInclude Include="Help.h" />
     <ClInclude Include="Log.h" />
     <ClInclude Include="SketchAccess.h" />
-    <ClInclude Include="SketchProbe.h" />
     <ClInclude Include="SwatchCtrl.h" />
     <ClInclude Include="UtilitiesForAlibre.h" />
     <ClInclude Include="resource.h" />

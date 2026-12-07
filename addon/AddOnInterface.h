@@ -5,7 +5,7 @@
 //   Utilities               (root, id 100)  -> shown as a dedicated ribbon tab
 //     Copy Sketch           (leaf, id 110)  -> copies a sketch into another sketch
 //     Colours               (leaf, id 111)  -> views and sets part, occurrence and feature colours
-//     Sketch Probe          (leaf, id 190)  -> temporary: logs what the sketch API allows
+//     Help                  (leaf, id 102)  -> stateless command: opens the help page
 //     About                 (leaf, id 101)  -> stateless command: shows About box
 //
 // New commands get the next id from 110 up and go in SubMenuItems, MenuItemText,
@@ -19,7 +19,6 @@ const long MENU_ID_ABOUT       = 101;
 const long MENU_ID_HELP        = 102;
 const long MENU_ID_COPY_SKETCH = 110;
 const long MENU_ID_COLOURS     = 111;
-const long MENU_ID_SKETCH_PROBE = 190;     // temporary, until Copy Sketch is built
 
 // Oldest Alibre build this add-on is written against (27.0.1.27039).
 const long MINIMUM_ALIBRE_BUILD = 27039;

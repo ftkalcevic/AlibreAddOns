@@ -31,7 +31,6 @@
     <ClCompile Include="CrashCatcher.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="Log.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="SketchAccess.cpp"><Filter>Source Files</Filter></ClCompile>
-    <ClCompile Include="SketchProbe.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="UtilitiesForAlibre.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="stdafx.cpp"><Filter>Source Files</Filter></ClCompile>
   </ItemGroup>
@@ -49,7 +48,6 @@
     <ClInclude Include="CrashCatcher.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="Log.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="SketchAccess.h"><Filter>Header Files</Filter></ClInclude>
-    <ClInclude Include="SketchProbe.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="UtilitiesForAlibre.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="stdafx.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="resource.h"><Filter>Header Files</Filter></ClInclude>
