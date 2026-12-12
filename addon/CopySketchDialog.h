@@ -2,9 +2,10 @@
 //
 // Chooses the source and target sketches (from the lists, or picked in the
 // view or the Design Explorer), the scale, move and rotation, and whether
-// construction figures are copied. A face picked for the target gets a new
-// sketch, made at once so the preview is drawn in its plane, and deleted if
-// the copy doesn't go into it. Every change works the copy out again, shows
+// construction figures are copied. A face or design plane picked for the
+// target, or a design plane chosen from the target list, gets a new sketch,
+// made at once so the preview is drawn in its plane, and deleted if the copy
+// doesn't go into it. Every change works the copy out again, shows
 // what will be copied in the report, and redraws the preview.
 
 #pragma once
@@ -30,6 +31,7 @@ protected:
     void PostNcDestroy() override;
 
     afx_msg void OnChange();
+    afx_msg void OnTargetChange();
     afx_msg void OnPickSource();
     afx_msg void OnPickTarget();
     afx_msg void OnHelpButton();
@@ -58,6 +60,8 @@ private:
     CCopySketchCommand* m_pCommand;
     std::vector<SketchEntry> m_sketches;
     size_t m_listedSketches;        // the sketches listed at the start; a new one comes after
+    std::vector<PlaneEntry> m_planes;   // listed in the target list after the sketches
+    int m_createdPlane;             // the m_planes entry m_request.created is on, or -1
     IADSessionPtr m_session;
     CopyRequest m_request;
 
@@ -77,5 +81,6 @@ private:
     PickMode m_pickMode;
     bool m_filterSaved;
     VARIANT_BOOL m_oldSketches2D;
+    VARIANT_BOOL m_oldPlanes;
     ADSelectionFilterOption m_oldSolid;
 };

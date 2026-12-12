@@ -112,6 +112,63 @@ namespace
         }
     }
 
+    void AddPlanes(IADDesignSession* pDesign, IADOccurrence* pOccurrence, const std::wstring& owner,
+                   std::vector<PlaneEntry>& result)
+    {
+        IADDesignPlanesPtr planes = pDesign != nullptr ? pDesign->GetDesignPlanes() : nullptr;
+        const long count = planes != nullptr ? planes->GetCount() : 0;
+        for (long i = 0; i < count; ++i)
+        {
+            try
+            {
+                IADDesignPlanePtr plane = planes->GetItem(_variant_t(i));
+                if (plane == nullptr)
+                    continue;
+                PlaneEntry entry;
+                entry.item.face = plane;
+                entry.item.occurrence = pOccurrence;
+                entry.item.faceName = Text(plane->GetName());
+                entry.item.planar = true;
+                entry.item.designPlane = true;
+                entry.owner = owner;
+                entry.label = L"New sketch on " + entry.item.faceName + L"  (" + owner + L")";
+                result.push_back(entry);
+            }
+            catch (const _com_error& error)
+            {
+                Log(L"[copy sketch] design plane %ld of '%s' couldn't be read, hr=0x%08X", i, owner.c_str(), Hr(error));
+            }
+        }
+    }
+
+    void AddOccurrencePlanes(IADOccurrence* pOccurrence, std::vector<std::wstring>& seen, std::vector<PlaneEntry>& result)
+    {
+        IADOccurrencesPtr children = pOccurrence->GetOccurrences();
+        const long count = children != nullptr ? children->GetCount() : 0;
+        for (long i = 0; i < count; ++i)
+        {
+            try
+            {
+                IADOccurrencePtr child = children->GetItem(_variant_t(i));
+                if (child == nullptr)
+                    continue;
+                IADDesignSessionPtr design = child->GetDesignSession();
+                IADSessionPtr session(design);
+                const std::wstring name = session != nullptr ? Text(session->GetName()) : L"";
+                if (std::find(seen.begin(), seen.end(), name) == seen.end())
+                {
+                    seen.push_back(name);
+                    AddPlanes(design, child, name, result);
+                }
+                AddOccurrencePlanes(child, seen, result);
+            }
+            catch (const _com_error& error)
+            {
+                Log(L"[copy sketch] occurrence %ld's planes couldn't be read, hr=0x%08X", i, Hr(error));
+            }
+        }
+    }
+
     // A SAFEARRAY of numbers as doubles.
     std::vector<double> Doubles(SAFEARRAY* pArray)
     {
@@ -474,8 +531,24 @@ bool ReadPick(IADSession* pSession, PickedItem& picked)
         }
         if (IADEdgePtr(target) != nullptr)
             kinds += L" edge";
-        if (IADDesignPlanePtr(target) != nullptr)
+        if (IADDesignPlanePtr plane = IADDesignPlanePtr(target))
+        {
             kinds += L" design plane";
+            picked.face = plane;
+            picked.planar = true;
+            picked.designPlane = true;
+            try
+            {
+                picked.faceName = Text(plane->GetName());
+            }
+            catch (const _com_error& error)
+            {
+                Log(L"[copy sketch] pick: the plane's name couldn't be read, hr=0x%08X", Hr(error));
+            }
+            if (picked.faceName.empty())
+                picked.faceName = L"the picked plane";
+            kinds += L" '" + picked.faceName + L"'";
+        }
 
         if (sketch != nullptr)
         {
@@ -486,7 +559,7 @@ bool ReadPick(IADSession* pSession, PickedItem& picked)
             picked.sketchOwner = owner != nullptr ? Text(owner->GetName()) : L"";
             kinds += L": '" + picked.sketchName + L"' in '" + picked.sketchOwner + L"'";
         }
-        if (picked.face != nullptr)
+        if (picked.face != nullptr && !picked.designPlane)
             kinds += picked.planar ? L": planar" : L": not planar";
         Log(L"[copy sketch] pick: %ld selected, the last is%s", count, kinds.empty() ? L" nothing known" : kinds.c_str());
         return picked.sketch != nullptr || picked.face != nullptr;
@@ -513,7 +586,8 @@ bool CreateSketchOnFace(IADSession* pSession, const PickedItem& picked, const st
         if (sketch == nullptr)
         {
             Log(L"[copy sketch] AddSketch on %s returned nothing", picked.faceName.c_str());
-            problem = L"Alibre didn't make a sketch on that face.";
+            problem = picked.designPlane ? L"Alibre didn't make a sketch on that plane."
+                                         : L"Alibre didn't make a sketch on that face.";
             return false;
         }
         entry.sketch = sketch;
@@ -528,9 +602,36 @@ bool CreateSketchOnFace(IADSession* pSession, const PickedItem& picked, const st
     catch (const _com_error& error)
     {
         Log(L"[copy sketch] AddSketch on %s failed, hr=0x%08X", picked.faceName.c_str(), Hr(error));
-        problem = L"Alibre refused to make a sketch on that face.";
+        problem = picked.designPlane ? L"Alibre refused to make a sketch on that plane."
+                                     : L"Alibre refused to make a sketch on that face.";
         return false;
     }
+}
+
+std::vector<PlaneEntry> ListPlanes(IADSession* pSession)
+{
+    std::vector<PlaneEntry> result;
+    if (pSession == nullptr)
+        return result;
+    try
+    {
+        const std::wstring name = Text(pSession->GetName());
+        AddPlanes(IADDesignSessionPtr(pSession), nullptr, name, result);
+        if (IADAssemblySessionPtr assembly = IADAssemblySessionPtr(pSession))
+        {
+            std::vector<std::wstring> seen{ name };
+            AddOccurrencePlanes(assembly->GetRootOccurrence(), seen, result);
+        }
+    }
+    catch (const _com_error& error)
+    {
+        Log(L"[copy sketch] the design planes couldn't be listed, hr=0x%08X", Hr(error));
+    }
+    std::wstring names;
+    for (const PlaneEntry& plane : result)
+        names += L" '" + plane.item.faceName + L"'";
+    Log(L"[copy sketch] %zu design planes:%s", result.size(), names.c_str());
+    return result;
 }
 
 std::vector<SketchEntry> ListSketches(IADSession* pSession)

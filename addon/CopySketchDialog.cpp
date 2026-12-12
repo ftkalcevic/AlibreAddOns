@@ -100,7 +100,7 @@ namespace
 
 BEGIN_MESSAGE_MAP(CCopySketchDlg, CDialog)
     ON_CBN_SELCHANGE(IDC_CS_SOURCE, &CCopySketchDlg::OnChange)
-    ON_CBN_SELCHANGE(IDC_CS_TARGET, &CCopySketchDlg::OnChange)
+    ON_CBN_SELCHANGE(IDC_CS_TARGET, &CCopySketchDlg::OnTargetChange)
     ON_EN_CHANGE(IDC_CS_SCALE, &CCopySketchDlg::OnChange)
     ON_EN_CHANGE(IDC_CS_MOVE_X, &CCopySketchDlg::OnChange)
     ON_EN_CHANGE(IDC_CS_MOVE_Y, &CCopySketchDlg::OnChange)
@@ -122,6 +122,7 @@ CCopySketchDlg::CCopySketchDlg(CCopySketchCommand* pCommand, const std::vector<S
     , m_pCommand(pCommand)
     , m_sketches(sketches)
     , m_listedSketches(sketches.size())
+    , m_createdPlane(-1)
     , m_session(pSession)
     , m_sourceIndex(-1)
     , m_sourceRead(false)
@@ -131,6 +132,7 @@ CCopySketchDlg::CCopySketchDlg(CCopySketchCommand* pCommand, const std::vector<S
     , m_pickMode(PickMode::None)
     , m_filterSaved(false)
     , m_oldSketches2D(VARIANT_FALSE)
+    , m_oldPlanes(VARIANT_FALSE)
     , m_oldSolid(ADSelectionFilterOption_AD_NONE)
 {
 }
@@ -155,6 +157,11 @@ BOOL CCopySketchDlg::OnInitDialog()
         if (m_sketches[i].label == g_last.target)
             target = i;
     }
+    // After the sketches, the design planes a new target sketch can be made on.
+    m_planes = ListPlanes(m_session);
+    for (const PlaneEntry& plane : m_planes)
+        pTarget->AddString(plane.label.c_str());
+
     // The target defaults to the first sketch that isn't the source.
     if (target < 0)
         target = (m_sketches.size() > 1) ? (source == 0 ? 1 : 0) : 0;
@@ -221,7 +228,7 @@ void CCopySketchDlg::SetPickMode(PickMode mode)
         break;
     case PickMode::Target:
         SetHint(L"Click a figure of the target sketch, or the sketch in the Design Explorer, "
-                L"or a flat face for a new sketch.");
+                L"or a flat face or a plane for a new sketch.");
         break;
     }
 
@@ -234,6 +241,7 @@ void CCopySketchDlg::SetPickMode(PickMode mode)
         if (!m_filterSaved && mode != PickMode::None)
         {
             m_oldSketches2D = filter->GetSketches2D();
+            m_oldPlanes = filter->GetPlanes();
             m_oldSolid = filter->GetSolid();
             m_filterSaved = true;
         }
@@ -242,6 +250,7 @@ void CCopySketchDlg::SetPickMode(PickMode mode)
             if (m_filterSaved)
             {
                 filter->PutSketches2D(m_oldSketches2D);
+                filter->PutPlanes(m_oldPlanes);
                 filter->PutSolid(m_oldSolid);
                 m_filterSaved = false;
                 Log(L"[copy sketch] selection filter put back");
@@ -249,15 +258,18 @@ void CCopySketchDlg::SetPickMode(PickMode mode)
             return;
         }
         filter->PutSketches2D(VARIANT_TRUE);
+        filter->PutPlanes(mode == PickMode::Target ? VARIANT_TRUE : m_oldPlanes);
         if (mode == PickMode::Target && m_oldSolid != ADSelectionFilterOption_AD_FACES &&
             m_oldSolid != ADSelectionFilterOption_AD_FACES_EDGES &&
             m_oldSolid != ADSelectionFilterOption_AD_FACES_EDGES_VERTICES)
             filter->PutSolid(ADSelectionFilterOption_AD_FACES);
         else
             filter->PutSolid(m_oldSolid);
-        Log(L"[copy sketch] picking the %s: selection filter 2D sketches on, solid %d (was %d, sketches %d)",
-            mode == PickMode::Source ? L"source" : L"target", static_cast<int>(filter->GetSolid()),
-            static_cast<int>(m_oldSolid), m_oldSketches2D != VARIANT_FALSE);
+        Log(L"[copy sketch] picking the %s: selection filter 2D sketches on, planes %d, solid %d "
+            L"(was planes %d, solid %d, sketches %d)",
+            mode == PickMode::Source ? L"source" : L"target", filter->GetPlanes() != VARIANT_FALSE,
+            static_cast<int>(filter->GetSolid()), m_oldPlanes != VARIANT_FALSE, static_cast<int>(m_oldSolid),
+            m_oldSketches2D != VARIANT_FALSE);
     }
     catch (const _com_error& error)
     {
@@ -309,17 +321,21 @@ void CCopySketchDlg::OnPick()
     if (picked.face != nullptr)
     {
         if (m_pickMode != PickMode::Target)
-            SetHint(L"That's a face. Pick a sketch to copy from; faces are for the target.");
+            SetHint(picked.designPlane ? L"That's a plane. Pick a sketch to copy from; planes are for the target."
+                                       : L"That's a face. Pick a sketch to copy from; faces are for the target.");
         else if (!picked.planar)
             SetHint(L"That face isn't flat, so a sketch can't go on it.");
         else if (UseNewSketch(picked))
+        {
+            m_createdPlane = -1;
             SetPickMode(PickMode::None);
+        }
     }
 }
 
-// Makes a sketch on the picked face now, so the preview is in its plane as
-// Alibre lays it out, and makes it the target. A sketch made on an earlier
-// face is deleted first.
+// Makes a sketch on the picked face or plane now, so the preview is in its
+// plane as Alibre lays it out, and makes it the target. A sketch made on an
+// earlier face or plane is deleted first.
 bool CCopySketchDlg::UseNewSketch(const PickedItem& picked)
 {
     if (m_pCommand == nullptr || !m_pCommand->CanChangeModel())
@@ -331,7 +347,7 @@ bool CCopySketchDlg::UseNewSketch(const PickedItem& picked)
     {
         try
         {
-            Log(L"[copy sketch] deleting the sketch made on the last face");
+            Log(L"[copy sketch] deleting the sketch made on the last face or plane");
             m_request.created->Delete();
         }
         catch (const _com_error& error)
@@ -339,6 +355,7 @@ bool CCopySketchDlg::UseNewSketch(const PickedItem& picked)
             Log(L"[copy sketch] it couldn't be deleted, hr=0x%08X", static_cast<unsigned>(error.Error()));
         }
         m_request.created = nullptr;
+        m_createdPlane = -1;
         m_sketches.resize(m_listedSketches);
         pTarget->DeleteString(static_cast<UINT>(m_listedSketches));
         m_targetIndex = -1;
@@ -359,7 +376,7 @@ bool CCopySketchDlg::UseNewSketch(const PickedItem& picked)
 
     m_request.created = entry.sketch;
     m_sketches.push_back(entry);
-    pTarget->AddString(entry.label.c_str());
+    pTarget->InsertString(static_cast<int>(m_listedSketches), entry.label.c_str());
     pTarget->SetCurSel(static_cast<int>(m_listedSketches));
     Update();
     return true;
@@ -369,6 +386,37 @@ void CCopySketchDlg::OnChange()
 {
     if (m_initialised)
         Update();
+}
+
+// A design plane chosen in the target list gets a new sketch on it, as a picked
+// one does. The list holds the sketches, then a new sketch if one was made, then
+// the planes.
+void CCopySketchDlg::OnTargetChange()
+{
+    if (!m_initialised)
+        return;
+    CComboBox* pTarget = static_cast<CComboBox*>(GetDlgItem(IDC_CS_TARGET));
+    const int selected = pTarget->GetCurSel();
+    const int plane = selected - static_cast<int>(m_sketches.size());
+    if (selected < 0 || plane < 0 || plane >= static_cast<int>(m_planes.size()))
+    {
+        Update();
+        return;
+    }
+    if (plane == m_createdPlane && m_request.created != nullptr)
+    {
+        // Already made on this plane: choose it again.
+        pTarget->SetCurSel(static_cast<int>(m_listedSketches));
+        Update();
+        return;
+    }
+    if (UseNewSketch(m_planes[plane].item))
+    {
+        m_createdPlane = plane;
+        return;
+    }
+    pTarget->SetCurSel(m_targetIndex);
+    Update();
 }
 
 // The spinners step the number in the box beside them: scale by 0.1 (Ctrl: 1),
@@ -424,7 +472,9 @@ CString CCopySketchDlg::Length(double sourceValue, const SketchEntry& target) co
 void CCopySketchDlg::Update()
 {
     const int source = static_cast<CComboBox*>(GetDlgItem(IDC_CS_SOURCE))->GetCurSel();
-    const int target = static_cast<CComboBox*>(GetDlgItem(IDC_CS_TARGET))->GetCurSel();
+    int target = static_cast<CComboBox*>(GetDlgItem(IDC_CS_TARGET))->GetCurSel();
+    if (target >= static_cast<int>(m_sketches.size()))
+        target = -1;        // a plane entry, until its sketch is made
     m_planned = false;
     CString report;
 

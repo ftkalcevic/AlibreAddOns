@@ -62,7 +62,7 @@
   <a href="#copy-sketch">Copy Sketch</a>
   <a class="sub" href="#copy-sketch-sketches">Source and target</a>
   <a class="sub" href="#copy-sketch-picking">Picking</a>
-  <a class="sub" href="#copy-sketch-face">A new sketch on a face</a>
+  <a class="sub" href="#copy-sketch-face">A new sketch on a face or plane</a>
   <a class="sub" href="#copy-sketch-transform">Scale, move and rotate</a>
   <a class="sub" href="#copy-sketch-construction">Construction figures</a>
   <a class="sub" href="#copy-sketch-report">What will be copied</a>
@@ -105,7 +105,7 @@
 
 <section id="copy-sketch">
 <h2>Copy Sketch</h2>
-<p>Copy Sketch copies the figures of one sketch into another, with the constraints and dimensions that hold them, and can scale, move and rotate the copy on the way. The target can be a sketch in the same part, a sketch in another part of the assembly, or a new sketch on a flat face.</p>
+<p>Copy Sketch copies the figures of one sketch into another, with the constraints and dimensions that hold them, and can scale, move and rotate the copy on the way. The target can be a sketch in the same part, a sketch in another part of the assembly, or a new sketch on a flat face or a design plane (Alibre's XY, YZ and ZX planes, or a plane you made).</p>
 <p>Alibre's programming interface doesn't say which figures a constraint or a dimension is attached to, so Copy Sketch can't copy them directly. It works the constraints out again from the geometry (see <a href="#copy-sketch-constraints">Constraints</a>), and places each dimension on the figure that measures its value (see <a href="#copy-sketch-dimensions">Dimensions</a>). The dialog says what it will add, and what it can't, before you copy.</p>
 <p>The dialog stays open while you work in Alibre, so you can turn and zoom the model and pick sketches in it. While it's open the copy is drawn on the model in orange, where it will go, with construction figures in a lighter orange and thinner. The preview changes as you change the options.</p>
 <p>The sketches listed are those of the part or assembly the command runs in. In an assembly they include the sketches of its parts and subassemblies, each part once, however many times it's used. Sketches in other open windows aren't listed.</p>
@@ -115,7 +115,7 @@
   <dt>Source sketch</dt>
   <dd>The sketch to copy from. Each is listed as its name, with the part or assembly it belongs to in brackets. It isn't changed.</dd>
   <dt>Target sketch</dt>
-  <dd>The sketch the copy is added to. Its own figures are left as they are; the copy is added beside them. It can be the same as the source, to put a moved or rotated copy beside the original. A new sketch made on a face is added to the end of this list.</dd>
+  <dd>The sketch the copy is added to. Its own figures are left as they are; the copy is added beside them. It can be the same as the source, to put a moved or rotated copy beside the original. After the sketches the list has an entry for each design plane, <em>New sketch on XY-Plane</em> and so on (in an assembly, the assembly's planes and each part's). Choosing one makes a new sketch on that plane. A new sketch made on a face or plane is listed after the sketches. See <a href="#copy-sketch-face">A new sketch on a face or plane</a>.</dd>
   <dt>Pick (beside each list)</dt>
   <dd>Turns picking on for that list, so a click in the model or the Design Explorer chooses its sketch. Press it again to stop picking. See <a href="#copy-sketch-picking">Picking</a>.</dd>
 </dl>
@@ -126,15 +126,15 @@
 <ul>
   <li>Click a figure of a sketch in the model (a line, arc, circle, point or spline), or click the sketch in the Design Explorer, to choose that sketch.</li>
   <li>After a source is picked, picking moves on to the target.</li>
-  <li>For the target you can also click a flat face, to make a new sketch on it. See <a href="#copy-sketch-face">A new sketch on a face</a>.</li>
+  <li>For the target you can also click a flat face, or a design plane in the model or the Design Explorer, to make a new sketch on it. See <a href="#copy-sketch-face">A new sketch on a face or plane</a>.</li>
 </ul>
-<p>Alibre's selection filter is set to sketches (and faces, for the target) while picking, and put back as it was when picking stops or the dialog closes. You can still choose from the lists at any time.</p>
+<p>Alibre's selection filter is set to sketches (and faces and planes, for the target) while picking, and put back as it was when picking stops or the dialog closes. You can still choose from the lists at any time.</p>
 
-<h3 id="copy-sketch-face">A new sketch on a face</h3>
-<p>Picking a flat face for the target makes a new sketch on it at once, in the part the face belongs to, so the preview is drawn in the plane Alibre gives the sketch. It's added to the target list and chosen.</p>
+<h3 id="copy-sketch-face">A new sketch on a face or plane</h3>
+<p>Picking a flat face or a design plane for the target, or choosing a plane from the target list, makes a new sketch on it at once, in the part the face or plane belongs to, so the preview is drawn in the plane Alibre gives the sketch. It's added to the target list and chosen.</p>
 <ul>
   <li><strong>Copy</strong> copies into it and renames it <em>Copy of</em> the source sketch's name.</li>
-  <li><strong>Cancel</strong>, choosing another target, or picking another face deletes it again, so no empty sketches are left behind.</li>
+  <li><strong>Cancel</strong>, copying into another target, or picking or choosing another face or plane deletes it again, so no empty sketches are left behind. Only one new sketch is kept at a time.</li>
 </ul>
 <p>A curved face can't take a sketch; the line under the lists says so.</p>
 
@@ -172,7 +172,7 @@
   <dt>Copy</dt>
   <dd>Closes the dialog and writes the copy into the target sketch. Enter does the same. A message then says what was added, and anything Alibre refused.</dd>
   <dt>Cancel</dt>
-  <dd>Closes the dialog without copying. Escape and the close box do the same. A sketch made on a picked face is deleted.</dd>
+  <dd>Closes the dialog without copying. Escape and the close box do the same. A sketch made on a picked face or plane is deleted.</dd>
 </dl>
 
 <h3 id="copy-sketch-constraints">Constraints</h3>
